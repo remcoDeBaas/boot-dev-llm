@@ -22,5 +22,6 @@ response = client.chat.completions.create(
         }
     ],
 )
-
+print("Prompt tokens:", response.usage.prompt_tokens)
+print("Response tokens:", response.usage.completion_tokens)
 print(response.choices[0].message.content)
