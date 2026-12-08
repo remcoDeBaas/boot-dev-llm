@@ -1,6 +1,11 @@
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+import argparse
+
+parser = argparse.ArgumentParser(description="OpenRouter AI Chat")
+parser.add_argument("user_prompt", type=str, help="User prompt")
+args = parser.parse_args()
 
 load_dotenv()
 api_key = os.environ.get("OPENROUTER_API_KEY")
@@ -18,7 +23,7 @@ response = client.chat.completions.create(
     messages=[
         {
             "role": "user",
-            "content": "Why is Boot.dev such a great platform to learn backend development? Use one paragraph maximum."
+            "content": args.user_prompt,
         }
     ],
 )
