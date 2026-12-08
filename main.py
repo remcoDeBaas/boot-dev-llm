@@ -5,6 +5,7 @@ import argparse
 
 parser = argparse.ArgumentParser(description="OpenRouter AI Chat")
 parser.add_argument("user_prompt", type=str, help="User prompt")
+parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
 args = parser.parse_args()
 
 load_dotenv()
@@ -26,6 +27,9 @@ response = client.chat.completions.create(
     model="openrouter/free",
     messages=messages,
 )
-print("Prompt tokens:", response.usage.prompt_tokens)
-print("Response tokens:", response.usage.completion_tokens)
+
+if args.verbose:
+    print("User prompt:", args.user_prompt)    
+    print("Prompt tokens:", response.usage.prompt_tokens)
+    print("Response tokens:", response.usage.completion_tokens)
 print(response.choices[0].message.content)
