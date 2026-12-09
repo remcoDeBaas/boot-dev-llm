@@ -2,31 +2,55 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
+from prompts import system_prompt
+from call_function import available_functions
+import json
+from call_function import call_function
 
-parser = argparse.ArgumentParser(description="OpenRouter AI Chat")
-parser.add_argument("user_prompt", type=str, help="User prompt")
-parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
-args = parser.parse_args()
+for _ in range(20):
+    parser = argparse.ArgumentParser(description="OpenRouter AI Chat")
+    parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
+    args = parser.parse_args()
 
-load_dotenv()
-api_key = os.environ.get("OPENROUTER_API_KEY")
+    load_dotenv()
+    api_key = os.environ.get("OPENROUTER_API_KEY")
 
-if not api_key:
-    raise RuntimeError("OPENROUTER_API_KEY is not set in the environment variables.")
+    if not api_key:
+        raise RuntimeError("OPENROUTER_API_KEY is not set in the environment variables.")
 
-client = OpenAI(
-    base_url="https://openrouter.ai/api/v1", 
-    api_key=api_key,
-    )
+    client = OpenAI(
+        base_url="https://openrouter.ai/api/v1", 
+        api_key=api_key,
+        )
 
-messages = [
-    {"role": "user", "content": args.user_prompt}
-]
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": args.user_prompt}
+    ]
 
-response = client.chat.completions.create(
+
+
+    response = client.chat.completions.create(
     model="openrouter/free",
     messages=messages,
-)
+    tools=available_functions,
+    )
+    message = response.choices[0].message
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            functions_args = json.loads(tool_call.function.arguments or "{}")
+            result_message = call_function(tool_call=tool_call)
+            if not result_message["content"]:
+                raise Exception("The returned content is empty")
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+    else:
+        print(message.content)
+        print("Maximum amount of iterations reached.")
+        break
+    messages.append(message)
+    messages.append(result_message)
 
 if args.verbose:
     print("User prompt:", args.user_prompt)    

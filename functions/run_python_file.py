@@ -1,6 +1,26 @@
 import os
 import subprocess
 
+schema_run_python_file = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Runs the selected python file returning a result based on what condition is met",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Points to the filepath which is used to run the specific python file.",
+                },
+                "args":{
+                    "type": "list of strings or None",
+                    "description": "Contains the arguments which can be run on the selected python file."
+                }
+            },
+        },
+    },
+}
 def run_python_file(working_directory: str, file_path: str, args: list[str] | None = None) -> str:
     try:
         abs_working_directory = os.path.abspath(working_directory)
